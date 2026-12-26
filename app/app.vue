@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import { prizes } from "./lib/game";
+const { game, results, warning, error, mark, reset, remove } = useGame();
+const next = ref("");
+function submit() {
+  mark(/^\d{1,2}$/.test(next.value) ? Number(next.value) : 0);
+  if (!error.value) next.value = "";
+}
+</script>
+<template>
+  <main>
+    <small>● &nbsp; TOMBOLA CHECKER</small>
+    <h1>Le mie cartelle</h1>
+    <p v-if="warning" role="alert">{{ warning }}</p>
+    <CardImporter @save="(cards) => game.cards.push(...cards)" />
+    <section>
+      <form class="bar" @submit.prevent="submit">
+        <input
+          v-model="next"
+          inputmode="numeric"
+          placeholder="1–90"
+          maxlength="2"
+          aria-label="Numero estratto"
+          required
+        />
+        <button class="hot">Segna</button>
+        <button
+          type="button"
+          :disabled="!game.draw.length"
+          @click="
+            game.draw.pop();
+            error = '';
+          "
+        >
+          Annulla ultimo
+        </button>
+      </form>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p id="past">
+        {{
+          game.draw.length
+            ? "Estratti (" +
+              game.draw.length +
+              ") · " +
+              game.draw.slice().reverse().join(" · ")
+            : "Nessun numero estratto"
+        }}
+      </p>
+      <div aria-live="polite">
+        <template v-for="(r, i) in results" :key="i"
+          ><p v-if="r.win" class="win">
+            Cartella {{ i + 1 }} · {{ r.win }}
+          </p></template
+        >
+      </div>
+    </section>
+    <div class="top">
+      <h2>Cartelle · {{ game.cards.length }}</h2>
+      <button :disabled="!game.draw.length" @click="reset">
+        Azzera estrazioni
+      </button>
+    </div>
+    <article v-for="(r, i) in results" :key="i">
+      <div class="top">
+        <b>Cartella {{ i + 1 }}</b
+        ><button @click="remove(i)">Rimuovi</button>
+      </div>
+      <div class="grid">
+        <span
+          v-for="(n, k) in game.cards[i]"
+          :key="k"
+          :class="{ hit: r.hits[k] }"
+          >{{ n || "" }}</span
+        >
+      </div>
+      <small>{{
+        r.total === 15
+          ? "Tombola!"
+          : r.total +
+            "/15 · " +
+            r.rows
+              .map((n, j) => "R" + (j + 1) + " " + (prizes[n] || n))
+              .join(" · ")
+      }}</small>
+    </article>
+  </main>
+</template>

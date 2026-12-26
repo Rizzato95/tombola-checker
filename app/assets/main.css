@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  max-width: 780px;
+  padding: 18px;
+  background: #f6f3eb;
+  color: #153f38;
+  font: 16px system-ui;
+}
+h1 {
+  font: bold 39px Georgia;
+  margin: 12px 0 20px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 19px;
+  margin: 6px 0 12px;
+}
+section,
+article {
+  background: white;
+  border: 1px solid #dedfd5;
+  border-radius: 18px;
+  padding: 14px;
+  margin: 12px 0;
+}
+button,
+label,
+input {
+  font: 600 16px system-ui;
+  color: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: #e6eee8;
+  padding: 12px;
+  cursor: pointer;
+  text-align: center;
+}
+button:active,
+label:active {
+  opacity: 0.7;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bar > * {
+  flex: auto;
+}
+.primary {
+  background: #09644f;
+  color: white;
+}
+.hot {
+  background: #bb412e;
+  color: white;
+}
+small,
+p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+p {
+  margin: 10px 0;
+}
+small {
+  font-weight: 650;
+  letter-spacing: 0.6px;
+}
+canvas {
+  width: 100%;
+  touch-action: none;
+  border-radius: 9px;
+}
+input {
+  width: 70px;
+  background: white;
+  border: 1px solid #abbeb6;
+}
+article {
+  padding: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  margin: 10px 0;
+}
+.grid > * {
+  background: #f2f1e9;
+  padding: 0;
+  aspect-ratio: 1;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: clamp(15px, 4.6vw, 24px);
+}
+.grid input:focus {
+  outline: 2px solid #09644f;
+}
+.grid .hit {
+  background: #bf412d;
+  color: white;
+  border-radius: 50%;
+}
+.grid .check {
+  box-shadow: inset 0 0 0 3px #d49400;
+}
+.grid .bad {
+  background: #ffe0b6;
+}
+.grid :empty:not(input) {
+  background: #e2ebe6;
+}
+#notice {
+  font-weight: bold;
+  color: #a93324;
+}
+#past {
+  max-height: 90px;
+  overflow: auto;
+  line-height: 1.8;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+article button {
+  padding: 7px;
+  font-size: 14px;
+}
+button:disabled {
+  opacity: 0.45;
+}
+.win {
+  background: #ffdf91;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+.win:empty {
+  display: none;
+}
+[hidden] {
+  display: none !important;
+}

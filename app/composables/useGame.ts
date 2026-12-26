@@ -1,0 +1,43 @@
+import { restore, score, validNumber, type Game } from "../lib/game";
+export function useGame() {
+  const game = reactive<Game>({ cards: [], draw: [] }),
+    warning = ref(""),
+    error = ref("");
+  onMounted(() => {
+    try {
+      const raw = localStorage.getItem("tombola03");
+      if (raw) Object.assign(game, restore(raw));
+      watch(game, () => {
+        try {
+          localStorage.setItem("tombola03", JSON.stringify(game));
+        } catch {
+          warning.value = "Salvataggio locale non disponibile.";
+        }
+      });
+    } catch {
+      warning.value =
+        "Partita non recuperabile. Salvataggio disattivato per proteggere i dati.";
+    }
+  });
+  const results = computed(() =>
+    game.cards.map((card) => score(card, game.draw)),
+  );
+  function mark(n: number) {
+    if (!validNumber(n)) error.value = "Inserisci un numero da 1 a 90.";
+    else if (game.draw.includes(n)) error.value = n + " è già uscito.";
+    else {
+      game.draw.push(n);
+      error.value = "";
+    }
+  }
+  function reset() {
+    if (confirm("Azzerare gli estratti mantenendo le cartelle?")) {
+      game.draw = [];
+      error.value = "";
+    }
+  }
+  function remove(i: number) {
+    if (confirm("Rimuovere la cartella?")) game.cards.splice(i, 1);
+  }
+  return { game, results, warning, error, mark, reset, remove };
+}
