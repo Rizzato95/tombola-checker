@@ -1,6 +1,7 @@
 export type Card = number[];
 export interface Game {
   cards: Card[];
+  order?: number[];
   draw: number[];
 }
 export const blank = (): Card => Array(27).fill(0);
@@ -80,9 +81,19 @@ export function toggleDraw(draw: number[], n: number) {
   else draw.splice(index, 1);
 }
 
-// Keep the original card indices for scoring, winner announcements and removal.
-export function rankedCards(results: ReturnType<typeof scoreGame>["results"]) {
-  return results
-    .map((r, i) => ({ r, i }))
-    .sort((a, b) => b.r.total - a.r.total || a.i - b.i);
+// Sort the previous display order stably. Card indices remain the source of identity.
+export function rankedCards(
+  results: ReturnType<typeof scoreGame>["results"],
+  previous: number[] = [],
+) {
+  const order = new Set<number>();
+  if (Array.isArray(previous)) {
+    for (const i of previous) {
+      if (Number.isInteger(i) && i >= 0 && i < results.length) order.add(i);
+    }
+  }
+  results.forEach((_, i) => order.add(i));
+  return Array.from(order, (i) => ({ r: results[i], i })).sort(
+    (a, b) => b.r.total - a.r.total,
+  );
 }

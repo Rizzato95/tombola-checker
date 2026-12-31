@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { rankedCards, type Card } from "./lib/game";
+import { type Card } from "./lib/game";
 const adding = ref(false);
 const historyStrip = ref<HTMLElement>();
 
 const {
   game,
   results,
+  ordered,
   nextPrize,
   warning,
   error,
@@ -14,7 +15,7 @@ const {
   reset,
   remove,
 } = useGame();
-const ordered = computed(() => rankedCards(results.value));
+
 function addCards(cards: Card[]) {
   game.cards.push(...cards);
   adding.value = false;

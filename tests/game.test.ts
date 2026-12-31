@@ -109,18 +109,34 @@ describe("Premi condivisi", () => {
   });
 });
 
-it("ordina per numeri segnati senza cambiare identità, anche dopo annullamento e reset", () => {
-  const second = card.map((n) => (n === 3 ? 4 : n));
+it("mantiene la posizione al pareggio e cambia solo al sorpasso", () => {
+  const second = card.map((n) => (n === 3 ? 4 : n === 22 ? 23 : n));
   const cards = [card, second];
-  const draw = [4, 22];
-  const order = () =>
-    rankedCards(scoreGame({ cards, draw }).results).map((x) => x.i);
-  expect(order()).toEqual([1, 0]);
-  toggleDraw(draw, 4);
-  expect(order()).toEqual([0, 1]);
-  toggleDraw(draw, 3);
-  expect(order()).toEqual([0, 1]);
-  draw.length = 0;
-  expect(order()).toEqual([0, 1]);
+  const draw: number[] = [];
+  let previous: number[] = [];
+  function tap(n: number) {
+    toggleDraw(draw, n);
+    previous = rankedCards(scoreGame({ cards, draw }).results, previous).map(
+      (x) => x.i,
+    );
+    return previous;
+  }
+  expect(tap(4)).toEqual([1, 0]);
+  expect(tap(3)).toEqual([1, 0]);
+  expect(tap(41)).toEqual([1, 0]);
+  expect(tap(22)).toEqual([0, 1]);
+  expect(tap(23)).toEqual([0, 1]);
   expect(cards[0]).toBe(card);
+});
+
+it("conserva l'ordine dopo annullamento, salvataggio e aggiunta di una cartella", () => {
+  const second = card.map((n) => (n === 3 ? 4 : n));
+  const game = restore(
+    JSON.stringify({ cards: [card, second], draw: [4, 22], order: [1, 0] }),
+  );
+  toggleDraw(game.draw, 4);
+  game.cards.push(card);
+  const results = scoreGame(game).results;
+  expect(rankedCards(results, game.order).map((x) => x.i)).toEqual([1, 0, 2]);
+  expect(rankedCards(results, []).map((x) => x.i)).toEqual([0, 1, 2]);
 });
