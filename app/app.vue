@@ -11,6 +11,23 @@ const {
   remove,
 } = useGame();
 const next = ref("");
+const winners = ref<number[]>([]);
+
+// Register after useGame restores the saved round, so reloads never replay the show.
+onMounted(() => {
+  watch(
+    [nextPrize, () => game.draw.length, () => game.cards.length],
+    ([prize, count, cards], [previous, oldCount, oldCards]) => {
+      if (prize !== null || cards !== oldCards || count < oldCount) {
+        winners.value = [];
+      } else if (previous === "Tombola" && count > oldCount) {
+        winners.value = results.value.flatMap((r, i) =>
+          r.total === 15 ? [i + 1] : [],
+        );
+      }
+    },
+  );
+});
 function submit() {
   mark(/^\d{1,2}$/.test(next.value) ? Number(next.value) : 0);
   if (!error.value) next.value = "";
@@ -18,6 +35,11 @@ function submit() {
 </script>
 <template>
   <main>
+    <TombolaCelebration
+      v-if="winners.length"
+      :winners="winners"
+      @finish="winners = []"
+    />
     <small>● &nbsp; TOMBOLA CHECKER</small>
     <h1>Le mie cartelle</h1>
     <p v-if="warning" role="alert">{{ warning }}</p>
