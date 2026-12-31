@@ -43,6 +43,7 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
     rows: [0, 0, 0],
     total: 0,
     win: "",
+    award: null as { name: string; row: number } | null,
   }));
   let target = 2;
   for (const [index, n] of draw.entries()) {
@@ -58,11 +59,16 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
       const reached = result.total === 15 ? 6 : result.rows[row];
       if (reached !== target) continue;
       awarded = true;
-      if (index === draw.length - 1 && target >= prizeFloor)
+      if (
+        index === draw.length - 1 &&
+        reached === Math.max(target, prizeFloor)
+      ) {
+        result.award = { name: prizes[reached], row: row + 1 };
         result.win =
           target === 6
             ? "Tombola!"
             : prizes[target] + " alla riga " + (row + 1);
+      }
     }
     // Advance only after checking every card for ties on this draw.
     if (awarded) target++;
@@ -75,6 +81,18 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
     nextLevel,
     nextPrize: prizes[nextLevel] ?? null,
   };
+}
+
+// A change of target alone is never a win. Only celebrate the active prize.
+export function winningLines(
+  results: ReturnType<typeof scoreGame>["results"],
+  active: string,
+) {
+  return results.flatMap(({ award }, i) =>
+    award?.name === active
+      ? ["Cartella " + (i + 1) + " · Riga " + award.row]
+      : [],
+  );
 }
 
 export function restore(raw: string): Game {

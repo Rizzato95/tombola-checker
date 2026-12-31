@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Card } from "./lib/game";
+import { type Card, winningLines } from "./lib/game";
 const adding = ref(false);
 const historyStrip = ref<HTMLElement>();
 
@@ -41,29 +41,23 @@ onMounted(() => {
   watch(
     [nextPrize, () => game.draw.length, () => game.cards.length],
     ([prize, count, cards], [previous, oldCount, oldCards]) => {
-      if (cards !== oldCards || count < oldCount || prize !== previous) {
-        milestone.value = null;
-      }
+      // Never leave an earlier award visible over the next draw.
+      milestone.value = null;
       if (
         cards === oldCards &&
-        count > oldCount &&
+        count === oldCount + 1 &&
         previous &&
         prize &&
         prize !== previous
       ) {
-        const last = game.draw[count - 1];
-        const lines = results.value.flatMap((result, index) => {
-          if (!result.win) return [];
-          const row = Math.floor(game.cards[index].indexOf(last) / 9) + 1;
-          return ["Cartella " + (index + 1) + " · Riga " + row];
-        });
+        const lines = winningLines(results.value, previous);
         if (lines.length) milestone.value = { name: previous, count, lines };
       }
       if (prize !== null || cards !== oldCards || count < oldCount) {
         winners.value = [];
       } else if (previous === "Tombola" && count > oldCount) {
         winners.value = results.value.flatMap((r, i) =>
-          r.total === 15 ? [i + 1] : [],
+          r.award?.name === "Tombola" ? [i + 1] : [],
         );
       }
     },

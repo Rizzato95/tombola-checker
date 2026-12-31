@@ -8,6 +8,7 @@ import {
   scoreGame,
   type Card,
   toggleDraw,
+  winningLines,
 } from "../app/lib/game";
 function score(card: Card, draw: number[]) {
   return scoreGame({ cards: [card], draw }).results[0]!;
@@ -167,4 +168,26 @@ describe("Premi già assegnati ad altri giocatori", () => {
     expect(scoreGame(game).nextPrize).toBe("Tombola");
     expect(scoreGame(game).localLevel).toBe(5);
   });
+});
+
+it("anima solo la cinquina selezionata anche con più cartelle", () => {
+  const cards = [card, card];
+  const draw: number[] = [];
+  for (const n of numbers.slice(0, 5)) {
+    const before = scoreGame({ cards, draw, prizeFloor: 5 });
+    draw.push(n);
+    const after = scoreGame({ cards, draw, prizeFloor: 5 });
+    expect(winningLines(after.results, before.nextPrize!)).toEqual(
+      draw.length === 5 ? ["Cartella 1 · Riga 1", "Cartella 2 · Riga 1"] : [],
+    );
+  }
+});
+it("scarta una vincita precedente quando il premio attivo cambia", () => {
+  for (const size of [2, 3, 4]) {
+    const { results } = scoreGame({
+      cards: [card],
+      draw: numbers.slice(0, size),
+    });
+    expect(winningLines(results, "Cinquina")).toEqual([]);
+  }
 });
