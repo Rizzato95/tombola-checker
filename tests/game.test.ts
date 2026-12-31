@@ -140,3 +140,31 @@ it("conserva l'ordine dopo annullamento, salvataggio e aggiunta di una cartella"
   expect(rankedCards(results, game.order).map((x) => x.i)).toEqual([1, 0, 2]);
   expect(rankedCards(results, []).map((x) => x.i)).toEqual([0, 1, 2]);
 });
+
+describe("Premi già assegnati ad altri giocatori", () => {
+  it("ignora i premi fino alla quaterna, poi assegna cinquina e tombola", () => {
+    const round = (n: number) =>
+      scoreGame({ cards: [card], draw: numbers.slice(0, n), prizeFloor: 5 });
+    for (const n of [0, 1, 2, 3, 4]) {
+      expect(round(n).nextPrize).toBe("Cinquina");
+      expect(round(n).results[0].win).toBe("");
+    }
+    expect(round(5).results[0].win).toContain("Cinquina");
+    expect(round(5).nextPrize).toBe("Tombola");
+    expect(round(15).results[0].win).toBe("Tombola!");
+    expect(round(15).nextPrize).toBeNull();
+  });
+  it("mantiene la scelta al ripristino e dopo la correzione di un estratto", () => {
+    const game = restore(
+      JSON.stringify({
+        cards: [card],
+        draw: numbers.slice(0, 5),
+        prizeFloor: 6,
+      }),
+    );
+    expect(scoreGame(game).results[0].win).toBe("");
+    game.draw.pop();
+    expect(scoreGame(game).nextPrize).toBe("Tombola");
+    expect(scoreGame(game).localLevel).toBe(5);
+  });
+});

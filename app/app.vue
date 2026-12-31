@@ -8,6 +8,8 @@ const {
   results,
   ordered,
   nextPrize,
+  availablePrizes,
+  choosePrize,
   warning,
   error,
   mark,
@@ -138,10 +140,25 @@ function submit() {
         </div>
       </div>
       <div aria-live="polite">
-        <p v-if="game.cards.length">
+        <p v-if="game.cards.length" class="prize-line">
           <strong>{{
             nextPrize ? "Prossimo premio · " + nextPrize : "Partita conclusa"
           }}</strong>
+          <label
+            v-if="nextPrize && availablePrizes.length > 1"
+            class="prize-picker"
+          >
+            Cambia <span aria-hidden="true">▾</span>
+            <select
+              aria-label="Cambia prossimo premio"
+              :value="nextPrize"
+              @change="choosePrize(($event.target as HTMLSelectElement).value)"
+            >
+              <option v-for="name in availablePrizes" :key="name" :value="name">
+                {{ name }}
+              </option>
+            </select>
+          </label>
         </p>
         <template v-for="(r, i) in results" :key="i"
           ><p v-if="r.win" class="win">
@@ -152,7 +169,7 @@ function submit() {
     </section>
     <div class="top">
       <h2>Cartelle · {{ game.cards.length }}</h2>
-      <button :disabled="!game.draw.length" @click="reset">
+      <button :disabled="!game.draw.length && !game.prizeFloor" @click="reset">
         Azzera estrazioni
       </button>
     </div>

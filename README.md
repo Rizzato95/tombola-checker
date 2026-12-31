@@ -20,6 +20,8 @@ Apri [localhost:3000](http://localhost:3000). Per provare la fotocamera da telef
 3. Tocca un numero sulla cartella per segnarlo su tutte le cartelle. Toccalo di nuovo per rimuoverlo da tutte le cartelle. Puoi anche usare il campo manuale. Con la demo, tocca 3 e 22. La prima cartella segnala ambo. Continua con 41, 63 e 82 per arrivare alla cinquina.
 4. **Annulla ultimo** ritira l’ultima estrazione. **Azzera estrazioni** conserva le cartelle.
 
+Se altri giocatori hanno già vinto dei premi, premi **Cambia** accanto a **Prossimo premio** e scegli quello ancora in gioco. La scelta resta salvata fino a una modifica o all’azzeramento delle estrazioni.
+
 I premi seguono una sola sequenza per tutte le cartelle caricate. Dopo ambo, terna, quaterna e cinquina si gioca per la tombola. Sono ammessi pari merito sulla stessa estrazione. Correggendo un numero, il programma ricalcola la sequenza.
 
 ## Struttura

@@ -1,4 +1,5 @@
 import {
+  prizes,
   rankedCards,
   restore,
   scoreGame,
@@ -34,6 +35,13 @@ export function useGame() {
     game.order = ordered.value.map(({ i }) => i);
   });
   const nextPrize = computed(() => round.value.nextPrize);
+  const availablePrizes = computed(() => prizes.slice(round.value.localLevel));
+  function choosePrize(name: string) {
+    if (!availablePrizes.value.includes(name)) return;
+    const level = prizes.indexOf(name);
+    if (level === round.value.localLevel) delete game.prizeFloor;
+    else game.prizeFloor = level;
+  }
   function mark(n: number) {
     if (!validNumber(n)) error.value = "Inserisci un numero da 1 a 90.";
     else if (game.draw.includes(n)) error.value = n + " è già uscito.";
@@ -47,7 +55,12 @@ export function useGame() {
     error.value = "";
   }
   function reset() {
-    if (confirm("Azzerare gli estratti mantenendo le cartelle?")) {
+    if (
+      confirm(
+        "Azzerare gli estratti e ripartire dall’ambo mantenendo le cartelle?",
+      )
+    ) {
+      delete game.prizeFloor;
       game.order = [];
       game.draw = [];
       error.value = "";
@@ -65,6 +78,8 @@ export function useGame() {
     results,
     ordered,
     nextPrize,
+    availablePrizes,
+    choosePrize,
     warning,
     error,
     mark,
