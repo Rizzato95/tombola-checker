@@ -24,24 +24,42 @@ export function problem(card: Card) {
       return "Servono 5 numeri nella riga " + (r + 1) + ".";
   return "";
 }
-export const prizes = ["", "", "Ambo", "Terna", "Quaterna", "Cinquina"];
-export function score(card: Card, draw: number[]) {
-  const hits = card.map((n) => !!n && draw.includes(n));
-  const rows = [0, 1, 2].map(
-    (r) => hits.slice(9 * r, 9 * r + 9).filter(Boolean).length,
-  );
-  const total = hits.filter(Boolean).length;
-  const row = Math.floor(card.indexOf(draw.at(-1) ?? -1) / 9);
-  const win =
-    row < 0
-      ? ""
-      : total === 15
-        ? "Tombola!"
-        : rows[row] >= 2
-          ? prizes[rows[row]] + " alla riga " + (row + 1)
-          : "";
-  return { hits, rows, total, win };
+const prizes = ["", "", "Ambo", "Terna", "Quaterna", "Cinquina", "Tombola"];
+
+// Replaying the draw keeps awards consistent after undo, corrections and reloads.
+export function scoreGame({ cards, draw }: Game) {
+  const results = cards.map(() => ({
+    hits: Array<boolean>(27).fill(false),
+    rows: [0, 0, 0],
+    total: 0,
+    win: "",
+  }));
+  let target = 2;
+  for (const [index, n] of draw.entries()) {
+    let awarded = false;
+    for (const [i, card] of cards.entries()) {
+      const cell = card.indexOf(n);
+      if (cell < 0) continue;
+      const result = results[i];
+      const row = Math.floor(cell / 9);
+      result.hits[cell] = true;
+      result.total++;
+      result.rows[row]++;
+      const reached = result.total === 15 ? 6 : result.rows[row];
+      if (reached !== target) continue;
+      awarded = true;
+      if (index === draw.length - 1)
+        result.win =
+          target === 6
+            ? "Tombola!"
+            : prizes[target] + " alla riga " + (row + 1);
+    }
+    // Advance only after checking every card for ties on this draw.
+    if (awarded) target++;
+  }
+  return { results, nextPrize: prizes[target] ?? null };
 }
+
 export function restore(raw: string): Game {
   const g = JSON.parse(raw);
   if (

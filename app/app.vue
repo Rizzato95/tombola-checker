@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { prizes } from "./lib/game";
-const { game, results, warning, error, mark, toggle, reset, remove } =
-  useGame();
+const {
+  game,
+  results,
+  nextPrize,
+  warning,
+  error,
+  mark,
+  toggle,
+  reset,
+  remove,
+} = useGame();
 const next = ref("");
 function submit() {
   mark(/^\d{1,2}$/.test(next.value) ? Number(next.value) : 0);
@@ -48,6 +56,11 @@ function submit() {
         }}
       </p>
       <div aria-live="polite">
+        <p v-if="game.cards.length">
+          <strong>{{
+            nextPrize ? "Prossimo premio · " + nextPrize : "Partita conclusa"
+          }}</strong>
+        </p>
         <template v-for="(r, i) in results" :key="i"
           ><p v-if="r.win" class="win">
             Cartella {{ i + 1 }} · {{ r.win }}
@@ -85,15 +98,12 @@ function submit() {
           <span v-else aria-hidden="true"></span>
         </template>
       </div>
-      <small>{{
-        r.total === 15
-          ? "Tombola!"
-          : r.total +
-            "/15 · " +
-            r.rows
-              .map((n, j) => "R" + (j + 1) + " " + (prizes[n] || n))
-              .join(" · ")
-      }}</small>
+      <small
+        >{{ r.total }}/15 ·
+        {{
+          r.rows.map((n, j) => "R" + (j + 1) + " " + n + "/5").join(" · ")
+        }}</small
+      >
     </article>
   </main>
 </template>

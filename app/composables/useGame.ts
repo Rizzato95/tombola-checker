@@ -1,6 +1,6 @@
 import {
   restore,
-  score,
+  scoreGame,
   toggleDraw,
   validNumber,
   type Game,
@@ -25,9 +25,9 @@ export function useGame() {
         "Partita non recuperabile. Salvataggio disattivato per proteggere i dati.";
     }
   });
-  const results = computed(() =>
-    game.cards.map((card) => score(card, game.draw)),
-  );
+  const round = computed(() => scoreGame(game));
+  const results = computed(() => round.value.results);
+  const nextPrize = computed(() => round.value.nextPrize);
   function mark(n: number) {
     if (!validNumber(n)) error.value = "Inserisci un numero da 1 a 90.";
     else if (game.draw.includes(n)) error.value = n + " è già uscito.";
@@ -49,5 +49,15 @@ export function useGame() {
   function remove(i: number) {
     if (confirm("Rimuovere la cartella?")) game.cards.splice(i, 1);
   }
-  return { game, results, warning, error, mark, toggle, reset, remove };
+  return {
+    game,
+    results,
+    nextPrize,
+    warning,
+    error,
+    mark,
+    toggle,
+    reset,
+    remove,
+  };
 }

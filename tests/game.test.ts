@@ -4,9 +4,13 @@ import {
   col,
   problem,
   restore,
-  score,
+  scoreGame,
+  type Card,
   toggleDraw,
 } from "../app/lib/game";
+function score(card: Card, draw: number[]) {
+  return scoreGame({ cards: [card], draw }).results[0]!;
+}
 const numbers = [3, 22, 41, 63, 82, 14, 26, 34, 54, 74, 8, 19, 49, 69, 90];
 const card = blank();
 numbers.forEach((n, i) => (card[Math.floor(i / 5) * 9 + col(n)] = n));
@@ -53,4 +57,53 @@ it("un secondo tocco annulla il primo", () => {
   toggleDraw(draw, 90);
   expect(draw).toEqual([]);
   expect(score(card, draw).total).toBe(0);
+});
+
+describe("Premi condivisi", () => {
+  const other = card.map((n) =>
+    n === 0
+      ? 0
+      : n === 90
+        ? 89
+        : n === 19
+          ? 18
+          : n === 49
+            ? 48
+            : n === 69
+              ? 68
+              : n + 1,
+  );
+  const cards = [card, other];
+  const round = (draw: number[]) => scoreGame({ cards, draw });
+  it("dopo la quaterna ignora ambo, terna e quaterna su altre cartelle", () => {
+    expect(problem(other)).toBe("");
+    const draw = [3, 22, 41, 63];
+    for (const n of [4, 23, 42, 64]) {
+      draw.push(n);
+      expect(round(draw).results.map((r) => r.win)).toEqual(["", ""]);
+      expect(round(draw).nextPrize).toBe("Cinquina");
+    }
+    expect(round([...draw, 83]).results[1].win).toContain("Cinquina");
+  });
+  it("accetta i pari merito sulla stessa estrazione", () => {
+    const tied = scoreGame({ cards: [card, card], draw: [3, 22] });
+    expect(tied.results.map((r) => r.win)).toEqual([
+      "Ambo alla riga 1",
+      "Ambo alla riga 1",
+    ]);
+    expect(tied.nextPrize).toBe("Terna");
+  });
+  it("ricalcola dopo una correzione e riparte da ambo dopo il reset", () => {
+    const draw = [3, 22, 41, 63];
+    toggleDraw(draw, 22);
+    expect(round(draw).nextPrize).toBe("Quaterna");
+    expect(round([]).nextPrize).toBe("Ambo");
+  });
+  it("dopo la cinquina aspetta la tombola e non premia una seconda tombola", () => {
+    expect(round(numbers.slice(0, 10)).nextPrize).toBe("Tombola");
+    expect(round(numbers.slice(0, 10)).results[0].win).toBe("");
+    expect(round(numbers).nextPrize).toBeNull();
+    const all = [...new Set([...numbers, ...other.filter(Boolean)])];
+    expect(round(all).results[1].win).toBe("");
+  });
 });
