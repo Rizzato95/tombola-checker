@@ -23,7 +23,7 @@ watch(
   () => game.draw.length,
   () => {
     const strip = historyStrip.value;
-    if (strip) strip.scrollLeft = strip.scrollWidth;
+    if (strip) strip.scrollLeft = 0;
   },
   { flush: "post" },
 );
@@ -102,9 +102,9 @@ function submit() {
           class="history-strip"
           tabindex="0"
           role="region"
-          aria-label="Numeri in ordine di estrazione"
+          aria-label="Estratti dal più recente al meno recente"
         >
-          <span v-for="n in game.draw" :key="n">{{ n }}</span>
+          <span v-for="n in game.draw.slice().reverse()" :key="n">{{ n }}</span>
           <span v-if="!game.draw.length">—</span>
         </div>
       </div>
