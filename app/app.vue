@@ -60,18 +60,28 @@ function submit() {
         Azzera estrazioni
       </button>
     </div>
+    <p v-if="game.cards.length">
+      Tocca un numero per segnarlo su tutte le cartelle.
+    </p>
     <article v-for="(r, i) in results" :key="i">
       <div class="top">
         <b>Cartella {{ i + 1 }}</b
         ><button @click="remove(i)">Rimuovi</button>
       </div>
       <div class="grid">
-        <span
-          v-for="(n, k) in game.cards[i]"
-          :key="k"
-          :class="{ hit: r.hits[k] }"
-          >{{ n || "" }}</span
-        >
+        <template v-for="(n, k) in game.cards[i]" :key="k">
+          <button
+            v-if="n"
+            type="button"
+            :disabled="r.hits[k]"
+            :class="{ hit: r.hits[k] }"
+            :aria-label="r.hits[k] ? n + ' già estratto' : 'Segna ' + n"
+            @click="mark(n)"
+          >
+            {{ n }}
+          </button>
+          <span v-else aria-hidden="true"></span>
+        </template>
       </div>
       <small>{{
         r.total === 15

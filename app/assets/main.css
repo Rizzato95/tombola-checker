@@ -152,3 +152,13 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+.grid button {
+  touch-action: manipulation;
+  user-select: none;
+  min-height: 34px;
+}
+.grid button.hit {
+  opacity: 1;
+  cursor: default;
+  -webkit-text-fill-color: currentColor;
+}
