@@ -123,10 +123,23 @@ export function toggleDraw(draw: number[], n: number) {
   else draw.splice(index, 1);
 }
 
+type Result = ReturnType<typeof scoreGame>["results"][number];
+
+// Completed cards cannot also win Tombolino on a later draw.
+export function distanceToPrize(
+  result: Pick<Result, "rows" | "total">,
+  level: number,
+) {
+  if (level >= prizes.length || result.total === 15) return Infinity;
+  return level < 6 ? level - Math.max(...result.rows) : 15 - result.total;
+}
+
 // Sort the previous display order stably. Card indices remain the source of identity.
 export function rankedCards(
   results: ReturnType<typeof scoreGame>["results"],
   previous: number[] = [],
+  level = prizes.length,
+  smart = true,
 ) {
   const order = new Set<number>();
   if (Array.isArray(previous)) {
@@ -135,7 +148,10 @@ export function rankedCards(
     }
   }
   results.forEach((_, i) => order.add(i));
-  return Array.from(order, (i) => ({ r: results[i], i })).sort(
-    (a, b) => b.r.total - a.r.total,
-  );
+  return Array.from(order, (i) => {
+    const r = results[i];
+    const distance = distanceToPrize(r, level);
+    const rank = smart && level < prizes.length ? distance : -r.total;
+    return { r, i, distance, rank };
+  }).sort((a, b) => (a.rank === b.rank ? 0 : a.rank - b.rank));
 }

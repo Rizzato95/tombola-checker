@@ -235,3 +235,30 @@ describe("Tombolino", () => {
     expect(scoreGame(game).nextPrize).toBe("Tombolino");
   });
 });
+
+describe("Ordine per premio", () => {
+  const sample = (rows: number[]) => ({
+    rows,
+    total: rows.reduce((sum, n) => sum + n, 0),
+    hits: [],
+    win: "",
+    award: null,
+  });
+  const results = [sample([3, 3, 3]), sample([4, 1, 1]), sample([4, 3, 1])];
+  it("privilegia la riga migliore e conserva la parità", () => {
+    const rank = rankedCards(results, [0, 2, 1], 5);
+    expect(rank.map((x) => x.i)).toEqual([2, 1, 0]);
+    expect(rank.map((x) => x.distance)).toEqual([1, 1, 2]);
+  });
+  it("usa il totale per tombola e consente di scegliere l'ordine classico", () => {
+    expect(rankedCards(results, [], 6).map((x) => x.i)).toEqual([0, 2, 1]);
+    expect(rankedCards(results, [], 5, false).map((x) => x.i)).toEqual([
+      0, 2, 1,
+    ]);
+  });
+  it("esclude dai candidati al tombolino le cartelle complete", () => {
+    const rank = rankedCards([sample([5, 5, 5]), sample([5, 5, 4])], [], 7);
+    expect(rank.map((x) => x.i)).toEqual([1, 0]);
+    expect(rank.map((x) => x.distance)).toEqual([1, Infinity]);
+  });
+});

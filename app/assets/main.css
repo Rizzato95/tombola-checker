@@ -226,3 +226,166 @@ button:disabled {
 .prize-picker:focus-within {
   outline: 2px solid #09644f;
 }
+.play-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.play-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.play-tools .options {
+  margin-left: auto;
+}
+.settings {
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  width: min(380px, 94vw);
+  color: #153f38;
+  background: #fffdf7;
+}
+.settings::backdrop {
+  background: #072e2aaa;
+}
+.settings > div {
+  padding: 18px;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.settings select {
+  max-width: 100%;
+  font-size: 16px;
+  background: white;
+  border-radius: 6px;
+  padding: 7px;
+  color: inherit;
+}
+.settings input {
+  width: 24px;
+  height: 24px;
+  accent-color: #09644f;
+}
+.ticket {
+  transition:
+    background-color 0.22s,
+    border-color 0.22s;
+}
+.ticket[data-gap="5"] {
+  background: #f1faf6;
+}
+.ticket[data-gap="4"] {
+  background: #e2f6ec;
+}
+.ticket[data-gap="3"] {
+  background: #c9efda;
+  border-color: #94d9b8;
+}
+.ticket[data-gap="2"] {
+  background: #9ce2c4;
+  border-color: #61bf99;
+}
+.ticket[data-gap="1"] {
+  background: #4fc39b;
+  border-color: #138060;
+}
+.ticket[data-gap] .grid button:not(.hit) {
+  background: #fffefa;
+}
+.ticket[data-gap] .grid span {
+  background: #12574017;
+}
+html:fullscreen {
+  overflow: auto;
+  background: #f6f3eb;
+}
+body:has(.compact) {
+  padding: 0;
+  max-width: 1150px;
+}
+.compact {
+  padding: 0 max(7px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+}
+.compact .controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -7px 8px;
+  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 10px #093f3214;
+}
+.compact .play-tools {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.compact .play-tools button {
+  padding: 6px 9px;
+}
+.compact .bar {
+  margin-top: 5px;
+}
+.compact #past,
+.compact .prize-line {
+  margin-top: 3px;
+}
+.compact .prize-picker {
+  padding: 6px 9px;
+}
+.compact .tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr));
+  gap: 7px;
+}
+.compact .ticket {
+  margin: 0;
+  padding: 7px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.compact .grid {
+  margin: 5px 0 0;
+  gap: 3px;
+}
+.compact .grid > * {
+  aspect-ratio: auto;
+  height: clamp(34px, 9vw, 48px);
+  font-size: clamp(16px, 4.7vw, 22px);
+}
+.compact .grid .hit {
+  border-radius: 16px;
+}
+@media (max-width: 410px) {
+  .play-tools button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .play-tools .options span {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .compact .controls {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    transition: none;
+  }
+}

@@ -7,7 +7,7 @@ import {
   validNumber,
   type Game,
 } from "../lib/game";
-export function useGame() {
+export function useGame(smart: Ref<boolean>) {
   const game = reactive<Game>({ cards: [], draw: [] }),
     warning = ref(""),
     error = ref("");
@@ -29,9 +29,11 @@ export function useGame() {
   });
   const round = computed(() => scoreGame(game));
   const results = computed(() => round.value.results);
-  const ordered = computed(() => rankedCards(results.value, game.order));
+  const ordered = computed(() =>
+    rankedCards(results.value, game.order, round.value.nextLevel, smart.value),
+  );
   // Persist the order with the draw, including ties after an undo.
-  watch(results, () => {
+  watch([results, smart], () => {
     game.order = ordered.value.map(({ i }) => i);
   });
   const nextPrize = computed(() => round.value.nextPrize);

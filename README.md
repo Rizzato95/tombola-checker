@@ -24,6 +24,12 @@ Se altri giocatori hanno già vinto dei premi, premi **Cambia** accanto a **Pros
 
 I premi seguono una sola sequenza per tutte le cartelle caricate. Dopo ambo, terna, quaterna e cinquina si gioca per la tombola e poi per il tombolino. Il tombolino va alla prima cartella completata in un’estrazione successiva. Se un altro giocatore ha già fatto tombola, seleziona **Tombolino** nel menu **Cambia**. Sono ammessi pari merito sulla stessa estrazione. Correggendo un numero, il programma ricalcola la sequenza.
 
+## Modalità partita
+
+Dopo aver aggiunto le cartelle, premi **Schermo intero**. La barra mantiene disponibili estratti, tabellone, premio e annullamento. **123** apre il campo manuale e **Esci** ripristina i comandi completi. Il browser può mantenere visibili le sue barre o rifiutare la richiesta di mantenere acceso lo schermo.
+
+La cartella diventa progressivamente più verde negli ultimi cinque numeri mancanti. L’ordine predefinito usa la riga migliore per i premi fino alla cinquina e le celle mancanti per tombola e tombolino. A parità mantiene le posizioni. Le cartelle già complete vanno in fondo durante il tombolino. In **Impostazioni** puoi ordinare per totale e attivare o disattivare suoni e vibrazione, se supportati. Le preferenze vengono salvate in locale.
+
 ## Struttura
 
 - `app/components/CardImporter.vue` gestisce foto, revisione e inserimento manuale.
