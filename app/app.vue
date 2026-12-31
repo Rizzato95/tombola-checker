@@ -29,12 +29,33 @@ watch(
 );
 const next = ref("");
 const winners = ref<number[]>([]);
+const milestone = ref<{ name: string; count: number; lines: string[] } | null>(
+  null,
+);
 
 // Register after useGame restores the saved round, so reloads never replay the show.
 onMounted(() => {
   watch(
     [nextPrize, () => game.draw.length, () => game.cards.length],
     ([prize, count, cards], [previous, oldCount, oldCards]) => {
+      if (cards !== oldCards || count < oldCount || prize !== previous) {
+        milestone.value = null;
+      }
+      if (
+        cards === oldCards &&
+        count > oldCount &&
+        previous &&
+        prize &&
+        prize !== previous
+      ) {
+        const last = game.draw[count - 1];
+        const lines = results.value.flatMap((result, index) => {
+          if (!result.win) return [];
+          const row = Math.floor(game.cards[index].indexOf(last) / 9) + 1;
+          return ["Cartella " + (index + 1) + " · Riga " + row];
+        });
+        if (lines.length) milestone.value = { name: previous, count, lines };
+      }
       if (prize !== null || cards !== oldCards || count < oldCount) {
         winners.value = [];
       } else if (previous === "Tombola" && count > oldCount) {
@@ -52,6 +73,13 @@ function submit() {
 </script>
 <template>
   <main>
+    <PrizeToast
+      v-if="milestone"
+      :key="milestone.count"
+      :name="milestone.name"
+      :lines="milestone.lines"
+      @finish="milestone = null"
+    />
     <TombolaCelebration
       v-if="winners.length"
       :winners="winners"
