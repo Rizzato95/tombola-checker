@@ -34,6 +34,7 @@ export const prizes = [
   "Quaterna",
   "Cinquina",
   "Tombola",
+  "Tombolino",
 ];
 
 // Replaying the draw keeps awards consistent after undo, corrections and reloads.
@@ -48,6 +49,9 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
   let target = 2;
   for (const [index, n] of draw.entries()) {
     let awarded = false;
+    // Both final prizes require 15 hits. A Tombola on another player’s card
+    // makes the first local full card eligible for Tombolino.
+    const active = target === 6 && prizeFloor === 7 ? 7 : target;
     for (const [i, card] of cards.entries()) {
       const cell = card.indexOf(n);
       if (cell < 0) continue;
@@ -56,22 +60,20 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
       result.hits[cell] = true;
       result.total++;
       result.rows[row]++;
-      const reached = result.total === 15 ? 6 : result.rows[row];
-      if (reached !== target) continue;
+      if (active >= prizes.length) continue;
+      if (active >= 6 ? result.total !== 15 : result.rows[row] !== active)
+        continue;
       awarded = true;
-      if (
-        index === draw.length - 1 &&
-        reached === Math.max(target, prizeFloor)
-      ) {
-        result.award = { name: prizes[reached], row: row + 1 };
+      if (index === draw.length - 1 && active >= prizeFloor) {
+        result.award = { name: prizes[active], row: row + 1 };
         result.win =
-          target === 6
-            ? "Tombola!"
-            : prizes[target] + " alla riga " + (row + 1);
+          active >= 6
+            ? prizes[active] + "!"
+            : prizes[active] + " alla riga " + (row + 1);
       }
     }
     // Advance only after checking every card for ties on this draw.
-    if (awarded) target++;
+    if (awarded) target = active + 1;
   }
   // Local wins and prizes claimed elsewhere both determine the next award.
   const nextLevel = Math.max(target, prizeFloor);
@@ -105,7 +107,11 @@ export function restore(raw: string): Game {
     new Set(g.draw).size !== g.draw.length
   )
     throw Error("Partita non valida");
-  if (!Number.isInteger(g.prizeFloor) || g.prizeFloor < 2 || g.prizeFloor > 6)
+  if (
+    !Number.isInteger(g.prizeFloor) ||
+    g.prizeFloor < 2 ||
+    g.prizeFloor >= prizes.length
+  )
     delete g.prizeFloor;
   return g;
 }

@@ -22,7 +22,7 @@ Apri [localhost:3000](http://localhost:3000). Per provare la fotocamera da telef
 
 Se altri giocatori hanno già vinto dei premi, premi **Cambia** accanto a **Prossimo premio** e scegli quello ancora in gioco. La scelta resta salvata fino a una modifica o all’azzeramento delle estrazioni.
 
-I premi seguono una sola sequenza per tutte le cartelle caricate. Dopo ambo, terna, quaterna e cinquina si gioca per la tombola. Sono ammessi pari merito sulla stessa estrazione. Correggendo un numero, il programma ricalcola la sequenza.
+I premi seguono una sola sequenza per tutte le cartelle caricate. Dopo ambo, terna, quaterna e cinquina si gioca per la tombola e poi per il tombolino. Il tombolino va alla prima cartella completata in un’estrazione successiva. Se un altro giocatore ha già fatto tombola, seleziona **Tombolino** nel menu **Cambia**. Sono ammessi pari merito sulla stessa estrazione. Correggendo un numero, il programma ricalcola la sequenza.
 
 ## Struttura
 

@@ -31,7 +31,7 @@ watch(
   { flush: "post" },
 );
 const next = ref("");
-const winners = ref<number[]>([]);
+const celebration = ref<{ name: string; winners: number[] } | null>(null);
 const milestone = ref<{ name: string; count: number; lines: string[] } | null>(
   null,
 );
@@ -41,25 +41,24 @@ onMounted(() => {
   watch(
     [nextPrize, () => game.draw.length, () => game.cards.length],
     ([prize, count, cards], [previous, oldCount, oldCards]) => {
-      // Never leave an earlier award visible over the next draw.
       milestone.value = null;
+      celebration.value = null;
       if (
-        cards === oldCards &&
-        count === oldCount + 1 &&
-        previous &&
-        prize &&
-        prize !== previous
-      ) {
-        const lines = winningLines(results.value, previous);
-        if (lines.length) milestone.value = { name: previous, count, lines };
-      }
-      if (prize !== null || cards !== oldCards || count < oldCount) {
-        winners.value = [];
-      } else if (previous === "Tombola" && count > oldCount) {
-        winners.value = results.value.flatMap((r, i) =>
-          r.award?.name === "Tombola" ? [i + 1] : [],
+        cards !== oldCards ||
+        count !== oldCount + 1 ||
+        !previous ||
+        prize === previous
+      )
+        return;
+      if (previous === "Tombola" || previous === "Tombolino") {
+        const winners = results.value.flatMap((r, i) =>
+          r.award?.name === previous ? [i + 1] : [],
         );
+        if (winners.length) celebration.value = { name: previous, winners };
+        return;
       }
+      const lines = winningLines(results.value, previous);
+      if (lines.length) milestone.value = { name: previous, count, lines };
     },
   );
 });
@@ -78,9 +77,10 @@ function submit() {
       @finish="milestone = null"
     />
     <TombolaCelebration
-      v-if="winners.length"
-      :winners="winners"
-      @finish="winners = []"
+      v-if="celebration"
+      :key="celebration.name"
+      v-bind="celebration"
+      @finish="celebration = null"
     />
     <small>● &nbsp; TOMBOLA CHECKER</small>
     <div class="top heading">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ winners: number[] }>();
+defineProps<{ name: string; winners: number[] }>();
 const emit = defineEmits<{ finish: [] }>();
 const canvas = ref<HTMLCanvasElement>();
 let frame = 0;
@@ -92,7 +92,7 @@ onUnmounted(() => {
     <canvas ref="canvas" />
     <div class="ticket">
       <div class="stars">✦　★　✦</div>
-      <strong>Tombola!</strong>
+      <strong>{{ name }}!</strong>
       <div class="winners">
         {{ winners.length === 1 ? "Cartella" : "Cartelle" }}
         {{ winners.join(" · ") }}
@@ -140,7 +140,7 @@ canvas {
 strong {
   display: block;
   font:
-    bold clamp(38px, 12vw, 76px)/1.13 Georgia,
+    bold clamp(30px, 10.5vw, 76px)/1.13 Georgia,
     serif;
   letter-spacing: -0.04em;
   text-shadow: 0 3px #00352b;

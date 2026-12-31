@@ -101,12 +101,13 @@ describe("Premi condivisi", () => {
     expect(round(draw).nextPrize).toBe("Quaterna");
     expect(round([]).nextPrize).toBe("Ambo");
   });
-  it("dopo la cinquina aspetta la tombola e non premia una seconda tombola", () => {
+  it("dopo la tombola assegna il tombolino alla cartella successiva", () => {
     expect(round(numbers.slice(0, 10)).nextPrize).toBe("Tombola");
     expect(round(numbers.slice(0, 10)).results[0].win).toBe("");
-    expect(round(numbers).nextPrize).toBeNull();
+    expect(round(numbers).nextPrize).toBe("Tombolino");
     const all = [...new Set([...numbers, ...other.filter(Boolean)])];
-    expect(round(all).results[1].win).toBe("");
+    expect(round(all).results[1].win).toBe("Tombolino!");
+    expect(round(all).nextPrize).toBeNull();
   });
 });
 
@@ -153,7 +154,7 @@ describe("Premi già assegnati ad altri giocatori", () => {
     expect(round(5).results[0].win).toContain("Cinquina");
     expect(round(5).nextPrize).toBe("Tombola");
     expect(round(15).results[0].win).toBe("Tombola!");
-    expect(round(15).nextPrize).toBeNull();
+    expect(round(15).nextPrize).toBe("Tombolino");
   });
   it("mantiene la scelta al ripristino e dopo la correzione di un estratto", () => {
     const game = restore(
@@ -190,4 +191,47 @@ it("scarta una vincita precedente quando il premio attivo cambia", () => {
     });
     expect(winningLines(results, "Cinquina")).toEqual([]);
   }
+});
+
+describe("Tombolino", () => {
+  const second = card.map((n) => (n === 90 ? 89 : n));
+  const third = card.map((n) => (n === 90 ? 88 : n));
+  const round = (draw: number[]) =>
+    scoreGame({ cards: [card, card, second, second, third], draw });
+  it("assegna i pari merito nello stesso turno senza consumare il premio successivo", () => {
+    const first = round(numbers);
+    expect(first.results.map((r) => r.win)).toEqual([
+      "Tombola!",
+      "Tombola!",
+      "",
+      "",
+      "",
+    ]);
+    expect(first.nextPrize).toBe("Tombolino");
+    const next = round([...numbers, 89]);
+    expect(next.results.map((r) => r.win)).toEqual([
+      "",
+      "",
+      "Tombolino!",
+      "Tombolino!",
+      "",
+    ]);
+    expect(next.nextPrize).toBeNull();
+    expect(round([...numbers, 89, 88]).results.every((r) => !r.win)).toBe(true);
+  });
+  it("se un altro giocatore ha fatto tombola, avvisa al primo completamento locale", () => {
+    const game = restore(
+      JSON.stringify({
+        cards: [card],
+        draw: numbers.slice(0, 14),
+        prizeFloor: 7,
+      }),
+    );
+    expect(scoreGame(game).nextPrize).toBe("Tombolino");
+    game.draw.push(90);
+    expect(scoreGame(game).results[0].win).toBe("Tombolino!");
+    expect(scoreGame(game).nextPrize).toBeNull();
+    toggleDraw(game.draw, 90);
+    expect(scoreGame(game).nextPrize).toBe("Tombolino");
+  });
 });
