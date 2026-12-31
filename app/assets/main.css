@@ -124,9 +124,48 @@ article {
   color: #a93324;
 }
 #past {
-  max-height: 90px;
-  overflow: auto;
-  line-height: 1.8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#past strong {
+  flex: none;
+}
+.history-strip {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.history-strip::-webkit-scrollbar {
+  display: none;
+}
+.history-strip span {
+  flex: none;
+  text-align: center;
+  min-width: 29px;
+  line-height: 28px;
+  padding: 0 5px;
+}
+.history-strip span:last-child {
+  background: #09644f;
+  color: white;
+  font-weight: 700;
+  border-radius: 8px;
+}
+.heading h1 {
+  font-size: clamp(23px, 6.6vw, 39px);
+  margin: 10px 0;
+}
+.heading button {
+  font-size: 14px;
+  padding: 9px;
 }
 .top {
   display: flex;

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { rankedCards, type Card } from "./lib/game";
+const adding = ref(false);
+const historyStrip = ref<HTMLElement>();
+
 const {
   game,
   results,
@@ -10,6 +14,19 @@ const {
   reset,
   remove,
 } = useGame();
+const ordered = computed(() => rankedCards(results.value));
+function addCards(cards: Card[]) {
+  game.cards.push(...cards);
+  adding.value = false;
+}
+watch(
+  () => game.draw.length,
+  () => {
+    const strip = historyStrip.value;
+    if (strip) strip.scrollLeft = strip.scrollWidth;
+  },
+  { flush: "post" },
+);
 const next = ref("");
 const winners = ref<number[]>([]);
 
@@ -41,9 +58,20 @@ function submit() {
       @finish="winners = []"
     />
     <small>● &nbsp; TOMBOLA CHECKER</small>
-    <h1>Le mie cartelle</h1>
+    <div class="top heading">
+      <h1>Le mie cartelle</h1>
+      <button
+        v-if="game.cards.length"
+        :aria-expanded="adding"
+        @click="adding = !adding"
+      >
+        {{ adding ? "Chiudi" : "+ Aggiungi" }}
+      </button>
+    </div>
     <p v-if="warning" role="alert">{{ warning }}</p>
-    <CardImporter @save="(cards) => game.cards.push(...cards)" />
+    <div v-show="adding || !game.cards.length">
+      <CardImporter @save="addCards" />
+    </div>
     <section>
       <form class="bar" @submit.prevent="submit">
         <input
@@ -67,16 +95,19 @@ function submit() {
         </button>
       </form>
       <p v-if="error" role="alert">{{ error }}</p>
-      <p id="past">
-        {{
-          game.draw.length
-            ? "Estratti (" +
-              game.draw.length +
-              ") · " +
-              game.draw.slice().reverse().join(" · ")
-            : "Nessun numero estratto"
-        }}
-      </p>
+      <div id="past">
+        <strong>Estratti ({{ game.draw.length }})</strong>
+        <div
+          ref="historyStrip"
+          class="history-strip"
+          tabindex="0"
+          role="region"
+          aria-label="Numeri in ordine di estrazione"
+        >
+          <span v-for="n in game.draw" :key="n">{{ n }}</span>
+          <span v-if="!game.draw.length">—</span>
+        </div>
+      </div>
       <div aria-live="polite">
         <p v-if="game.cards.length">
           <strong>{{
@@ -96,13 +127,9 @@ function submit() {
         Azzera estrazioni
       </button>
     </div>
-    <p v-if="game.cards.length">
-      Tocca un numero per segnarlo. Toccalo di nuovo per rimuoverlo da tutte le
-      cartelle.
-    </p>
-    <article v-for="(r, i) in results" :key="i">
+    <article v-for="{ r, i } in ordered" :key="i">
       <div class="top">
-        <b>Cartella {{ i + 1 }}</b
+        <b>Cartella {{ i + 1 }} · {{ r.total }}/15</b
         ><button @click="remove(i)">Rimuovi</button>
       </div>
       <div class="grid">
@@ -120,8 +147,7 @@ function submit() {
           <span v-else aria-hidden="true"></span>
         </template>
       </div>
-      <small
-        >{{ r.total }}/15 ·
+      <small>
         {{
           r.rows.map((n, j) => "R" + (j + 1) + " " + n + "/5").join(" · ")
         }}</small

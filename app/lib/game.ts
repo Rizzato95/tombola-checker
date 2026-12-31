@@ -79,3 +79,10 @@ export function toggleDraw(draw: number[], n: number) {
   if (index === -1) draw.push(n);
   else draw.splice(index, 1);
 }
+
+// Keep the original card indices for scoring, winner announcements and removal.
+export function rankedCards(results: ReturnType<typeof scoreGame>["results"]) {
+  return results
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => b.r.total - a.r.total || a.i - b.i);
+}

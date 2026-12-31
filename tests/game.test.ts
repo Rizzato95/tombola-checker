@@ -3,6 +3,7 @@ import {
   blank,
   col,
   problem,
+  rankedCards,
   restore,
   scoreGame,
   type Card,
@@ -106,4 +107,20 @@ describe("Premi condivisi", () => {
     const all = [...new Set([...numbers, ...other.filter(Boolean)])];
     expect(round(all).results[1].win).toBe("");
   });
+});
+
+it("ordina per numeri segnati senza cambiare identità, anche dopo annullamento e reset", () => {
+  const second = card.map((n) => (n === 3 ? 4 : n));
+  const cards = [card, second];
+  const draw = [4, 22];
+  const order = () =>
+    rankedCards(scoreGame({ cards, draw }).results).map((x) => x.i);
+  expect(order()).toEqual([1, 0]);
+  toggleDraw(draw, 4);
+  expect(order()).toEqual([0, 1]);
+  toggleDraw(draw, 3);
+  expect(order()).toEqual([0, 1]);
+  draw.length = 0;
+  expect(order()).toEqual([0, 1]);
+  expect(cards[0]).toBe(card);
 });
