@@ -122,6 +122,7 @@ function submit() {
       <p v-if="error" role="alert">{{ error }}</p>
       <div id="past">
         <strong>Estratti ({{ game.draw.length }})</strong>
+        <DrawBoard :draw="game.draw" />
         <div
           ref="historyStrip"
           class="history-strip"
