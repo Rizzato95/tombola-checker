@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { prizes } from "./lib/game";
-const { game, results, warning, error, mark, reset, remove } = useGame();
+const { game, results, warning, error, mark, toggle, reset, remove } =
+  useGame();
 const next = ref("");
 function submit() {
   mark(/^\d{1,2}$/.test(next.value) ? Number(next.value) : 0);
@@ -61,7 +62,8 @@ function submit() {
       </button>
     </div>
     <p v-if="game.cards.length">
-      Tocca un numero per segnarlo su tutte le cartelle.
+      Tocca un numero per segnarlo. Toccalo di nuovo per rimuoverlo da tutte le
+      cartelle.
     </p>
     <article v-for="(r, i) in results" :key="i">
       <div class="top">
@@ -73,10 +75,10 @@ function submit() {
           <button
             v-if="n"
             type="button"
-            :disabled="r.hits[k]"
+            :aria-pressed="r.hits[k]"
             :class="{ hit: r.hits[k] }"
-            :aria-label="r.hits[k] ? n + ' già estratto' : 'Segna ' + n"
-            @click="mark(n)"
+            :aria-label="'Numero ' + n"
+            @click="toggle(n)"
           >
             {{ n }}
           </button>

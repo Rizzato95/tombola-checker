@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { blank, col, problem, restore, score } from "../app/lib/game";
+import {
+  blank,
+  col,
+  problem,
+  restore,
+  score,
+  toggleDraw,
+} from "../app/lib/game";
 const numbers = [3, 22, 41, 63, 82, 14, 26, 34, 54, 74, 8, 19, 49, 69, 90];
 const card = blank();
 numbers.forEach((n, i) => (card[Math.floor(i / 5) * 9 + col(n)] = n));
@@ -28,4 +35,22 @@ describe("Cartelle e partita", () => {
     for (const draw of [[3, 3], [0], [91]])
       expect(() => restore(JSON.stringify({ ...game, draw }))).toThrow();
   });
+});
+
+it("rimuove un numero intermedio e ricalcola il premio", () => {
+  const draw = [3, 22, 41];
+  toggleDraw(draw, 22);
+  expect(draw).toEqual([3, 41]);
+  expect(score(card, draw).win).toContain("Ambo");
+  toggleDraw(draw, 22);
+  expect(draw).toEqual([3, 41, 22]);
+  expect(score(card, draw).win).toContain("Terna");
+});
+
+it("un secondo tocco annulla il primo", () => {
+  const draw: number[] = [];
+  toggleDraw(draw, 90);
+  toggleDraw(draw, 90);
+  expect(draw).toEqual([]);
+  expect(score(card, draw).total).toBe(0);
 });

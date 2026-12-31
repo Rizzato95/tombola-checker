@@ -17,7 +17,7 @@ Apri [localhost:3000](http://localhost:3000). Per provare la fotocamera da telef
 
 1. Premi **Prova con 2 cartelle** per generare una foto di esempio, oppure scegli **Scatta foto**, **Galleria** o **Manuale**.
 2. Controlla i numeri letti, in particolare quelli con il bordo giallo. Per recuperare una griglia mancante trascina da un angolo a quello opposto. Puoi correggere le cifre prima di confermare con **Aggiungi**.
-3. Tocca un numero sulla cartella per segnarlo su tutte le cartelle. Puoi anche usare il campo manuale. Con la demo, tocca 3 e 22. La prima cartella segnala ambo. Continua con 41, 63 e 82 per arrivare alla cinquina.
+3. Tocca un numero sulla cartella per segnarlo su tutte le cartelle. Toccalo di nuovo per rimuoverlo da tutte le cartelle. Puoi anche usare il campo manuale. Con la demo, tocca 3 e 22. La prima cartella segnala ambo. Continua con 41, 63 e 82 per arrivare alla cinquina.
 4. **Annulla ultimo** ritira l’ultima estrazione. **Azzera estrazioni** conserva le cartelle.
 
 ## Struttura

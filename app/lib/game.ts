@@ -54,3 +54,10 @@ export function restore(raw: string): Game {
     throw Error("Partita non valida");
   return g;
 }
+
+export function toggleDraw(draw: number[], n: number) {
+  if (!validNumber(n)) return;
+  const index = draw.indexOf(n);
+  if (index === -1) draw.push(n);
+  else draw.splice(index, 1);
+}

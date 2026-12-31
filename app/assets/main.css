@@ -159,6 +159,5 @@ button:disabled {
 }
 .grid button.hit {
   opacity: 1;
-  cursor: default;
   -webkit-text-fill-color: currentColor;
 }

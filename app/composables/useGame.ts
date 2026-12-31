@@ -1,4 +1,10 @@
-import { restore, score, validNumber, type Game } from "../lib/game";
+import {
+  restore,
+  score,
+  toggleDraw,
+  validNumber,
+  type Game,
+} from "../lib/game";
 export function useGame() {
   const game = reactive<Game>({ cards: [], draw: [] }),
     warning = ref(""),
@@ -30,6 +36,10 @@ export function useGame() {
       error.value = "";
     }
   }
+  function toggle(n: number) {
+    toggleDraw(game.draw, n);
+    error.value = "";
+  }
   function reset() {
     if (confirm("Azzerare gli estratti mantenendo le cartelle?")) {
       game.draw = [];
@@ -39,5 +49,5 @@ export function useGame() {
   function remove(i: number) {
     if (confirm("Rimuovere la cartella?")) game.cards.splice(i, 1);
   }
-  return { game, results, warning, error, mark, reset, remove };
+  return { game, results, warning, error, mark, toggle, reset, remove };
 }
