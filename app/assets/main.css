@@ -596,3 +596,80 @@ article {
   overflow: hidden;
   clip-path: inset(50%);
 }
+.roleline {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 8px 6px;
+  color: var(--blue);
+}
+.note,
+.awards {
+  max-width: 620px;
+  margin: 10px auto;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.awards summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--blue);
+  padding: 6px 0;
+}
+.note + .start {
+  min-height: 0;
+}
+.caller {
+  max-width: 620px;
+  margin: 8px auto 16px;
+}
+.caller p {
+  font-size: 14px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+.board button {
+  padding: 0;
+  min-height: clamp(34px, 10vw, 52px);
+  font-size: clamp(16px, 4.6vw, 22px);
+  border-radius: 6px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.board button:nth-child(10n + 5) {
+  margin-right: 3px;
+}
+.board button:nth-child(n + 21):nth-child(-n + 30),
+.board button:nth-child(n + 51):nth-child(-n + 60) {
+  margin-bottom: 5px;
+}
+.board button.drawn,
+.grid button:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.board button.drawn {
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+}
+.board button.latest {
+  background: var(--orange);
+  color: var(--ink);
+}
+@media (max-width: 405px) {
+  .mast button {
+    padding-inline: 7px;
+  }
+  .mast h1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 350px) {
+  .mast h1 svg {
+    display: none;
+  }
+}

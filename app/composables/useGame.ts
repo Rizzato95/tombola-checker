@@ -7,11 +7,27 @@ import {
   validNumber,
   type Game,
 } from "../lib/game";
-export function useGame(smart: Ref<boolean>) {
+import type { Snapshot } from "../../shared/room";
+export function useGame(
+  smart: Ref<boolean>,
+  remote: () => Snapshot | undefined = () => undefined,
+) {
   const game = reactive<Game>({ cards: [], draw: [] }),
     warning = ref(""),
     error = ref("");
+  if (remote())
+    watch(
+      remote,
+      (s) => {
+        if (s) {
+          game.cards = s.cards;
+          game.draw = s.draw;
+        }
+      },
+      { immediate: true, flush: "sync" },
+    );
   onMounted(() => {
+    if (remote()) return;
     try {
       const raw = localStorage.getItem("tombola03");
       if (raw) Object.assign(game, restore(raw));
@@ -27,7 +43,7 @@ export function useGame(smart: Ref<boolean>) {
         "Partita non recuperabile. Salvataggio disattivato per proteggere i dati.";
     }
   });
-  const round = computed(() => scoreGame(game));
+  const round = computed(() => remote()?.round ?? scoreGame(game));
   const results = computed(() => round.value.results);
   const ordered = computed(() =>
     rankedCards(results.value, game.order, round.value.nextLevel, smart.value),

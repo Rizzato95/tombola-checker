@@ -9,6 +9,7 @@ import {
 import { blank, invalidCell, problem, type Card } from "../lib/game";
 import { demo } from "../lib/demo";
 import type { Detection, recognize } from "../lib/ocr";
+const props = defineProps<{ register?: (cards: Card[]) => Promise<boolean> }>();
 const emit = defineEmits<{ save: [cards: Card[]] }>();
 interface Draft {
   id: number;
@@ -44,14 +45,23 @@ function clear() {
   drafts.value = [];
   message.value = "";
 }
-function save() {
-  if (valid.value) {
-    emit(
-      "save",
-      drafts.value.map((d) => d.cells.slice()),
-    );
-    clear();
+async function save() {
+  if (!valid.value || busy.value) return;
+  const cards = drafts.value.map((d) => d.cells.slice());
+  if (props.register) {
+    busy.value = true;
+    try {
+      if (!(await props.register(cards))) {
+        message.value =
+          "Cartelle non aggiunte. Controlla il messaggio in alto.";
+        return;
+      }
+    } finally {
+      busy.value = false;
+    }
   }
+  emit("save", cards);
+  clear();
 }
 async function read(blob: Blob) {
   const img = new Image(),

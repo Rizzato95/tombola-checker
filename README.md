@@ -15,7 +15,7 @@ Apri [localhost:3000](http://localhost:3000). Per provare la fotocamera da telef
 
 ## Prova una partita
 
-1. Premi **Prova con 2 cartelle** per generare una foto di esempio, oppure scegli **Scatta foto**, **Galleria** o **Manuale**.
+1. Scegli **Giocatore singolo**. Premi **Prova con 2 cartelle** per generare una foto di esempio, oppure scegli **Scatta foto**, **Galleria** o **Manuale**.
 2. Controlla i numeri letti, in particolare quelli con il bordo giallo. Per recuperare una griglia mancante trascina da un angolo a quello opposto. Puoi correggere le cifre prima di confermare con **Aggiungi**.
 3. Tocca un numero sulla cartella per segnarlo su tutte le cartelle. Toccalo di nuovo per rimuoverlo da tutte le cartelle. Puoi anche usare il campo manuale. Con la demo, tocca 3 e 22. La prima cartella segnala ambo. Continua con 41, 63 e 82 per arrivare alla cinquina.
 4. **Annulla ultimo** ritira l’ultima estrazione. **Azzera estrazioni** conserva le cartelle.
@@ -52,3 +52,13 @@ npm run preview
 ```
 
 Per hosting statico usa `npm run generate` e pubblica il contenuto di `.output/public`. Per avviare il server Node dopo la build usa `node .output/server/index.mjs`.
+
+## Partita condivisa
+
+Apri **Crea partita** e scegli il tuo ruolo. Invia il link giocatori al gruppo. Se giochi con le cartelle, invia separatamente il link riservato al tomboliere. Chiunque abbia quel link può gestire il tabellone. Puoi riaprire gli inviti dal pulsante di condivisione. Per uscire usa **Impostazioni → Torna al menu**.
+
+Ogni browser conserva un identificativo locale per ritrovare le proprie cartelle con lo stesso link. Il numero giocatore viene assegnato alla prima registrazione delle cartelle. La modalità singola usa un salvataggio separato. Le foto rimangono nel browser. In partita condivisa le griglie confermate vengono inviate al server. Usa il gioco tra persone fidate, perché le cartelle sono inserite dai giocatori senza verifica della provenienza.
+
+Le cartelle aggiunte a partita iniziata ricevono tutto lo storico ma concorrono solo dalle estrazioni successive. Non si possono ritirare dopo la prima estrazione. Il server assegna i premi a tutte le cartelle che li raggiungono nella stessa estrazione. Annullare l’ultima estrazione ricalcola i premi. Azzerare mantiene le cartelle e azzera i premi per tutti. Limiti per partita di 100 giocatori, 24 cartelle a persona e 300 complessive.
+
+Il multiplayer richiede Netlify Functions e Blobs. Per provarlo in locale usa `npx netlify dev` e apri il server proxy di Netlify. Il solo server Nuxt serve la modalità singola. Ogni sessione visibile interroga la funzione ogni due secondi e riprende al ritorno in primo piano. Le richieste consumano risorse del piano Netlify. Le partite scadono dopo 24 ore e una funzione oraria rimuove i dati scaduti. I test di integrazione usano un archivio Blobs locale temporaneo.

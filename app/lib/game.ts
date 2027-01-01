@@ -38,7 +38,11 @@ export const prizes = [
 ];
 
 // Replaying the draw keeps awards consistent after undo, corrections and reloads.
-export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
+export function scoreGame(
+  { cards, draw, prizeFloor = 2 }: Game,
+  eligibleFrom: number[] = [],
+) {
+  const wins: { name: string; index: number; card: number; row: number }[] = [];
   const results = cards.map(() => ({
     hits: Array<boolean>(27).fill(false),
     rows: [0, 0, 0],
@@ -60,10 +64,11 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
       result.hits[cell] = true;
       result.total++;
       result.rows[row]++;
-      if (active >= prizes.length) continue;
+      if (active >= prizes.length || index < (eligibleFrom[i] ?? 0)) continue;
       if (active >= 6 ? result.total !== 15 : result.rows[row] !== active)
         continue;
       awarded = true;
+      wins.push({ name: prizes[active], index, card: i, row: row + 1 });
       if (index === draw.length - 1 && active >= prizeFloor) {
         result.award = { name: prizes[active], row: row + 1 };
         result.win =
@@ -79,6 +84,7 @@ export function scoreGame({ cards, draw, prizeFloor = 2 }: Game) {
   const nextLevel = Math.max(target, prizeFloor);
   return {
     results,
+    wins,
     localLevel: target,
     nextLevel,
     nextPrize: prizes[nextLevel] ?? null,
