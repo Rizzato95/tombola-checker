@@ -51,19 +51,19 @@ onUnmounted(() => window.clearTimeout(timer));
   align-items: center;
   gap: 18px;
   padding: 13px 26px 13px 18px;
-  background: linear-gradient(115deg, #07594a, #103c36);
+  background: var(--blue);
   color: #fff9e9;
   border-radius: 20px;
-  border: 1px solid #ffdc79;
+  border: 1px solid #fff2cb;
   box-shadow: 0 7px 22px #092b2838;
-  font: 600 14px/1.45 system-ui;
+  font: 600 14px/1.45 var(--font);
   animation: prize-in 3.2s both;
 }
 strong {
   font:
-    bold 26px/1.1 Georgia,
+    bold 26px/1.1 var(--font),
     serif;
-  color: #ffdf8a;
+  color: #fff2cb;
   display: block;
   margin-bottom: 3px;
 }
@@ -82,8 +82,8 @@ strong {
 }
 i {
   position: absolute;
-  color: #ffdf80;
-  font: 15px/1 system-ui;
+  color: #fff2cb;
+  font: 15px/1 var(--font);
   animation: spark 0.85s 0.29s both;
 }
 @keyframes prize-in {

@@ -1,4 +1,17 @@
 <script setup lang="ts">
+import {
+  Plus,
+  X,
+  SlidersHorizontal,
+  Maximize,
+  Minimize,
+  Undo2,
+  ChevronDown,
+  Trophy,
+  Trash2,
+  Keyboard,
+  RotateCcw,
+} from "@lucide/vue";
 import { type Card, winningLines } from "./lib/game";
 const { sound, haptics, smart, canVibrate, canSound, play } = useFeedback();
 const { compact, manual, switchMode } = usePlayMode();
@@ -48,6 +61,7 @@ function undo() {
 
 function addCards(cards: Card[]) {
   game.cards.push(...cards);
+  window.scrollTo(0, 0);
   adding.value = false;
 }
 watch(
@@ -110,150 +124,111 @@ function submit() {
       v-bind="celebration"
       @finish="celebration = null"
     />
-    <div v-show="!compact">
-      <small>● &nbsp; TOMBOLA CHECKER</small>
-      <div class="top heading">
-        <h1>Le mie cartelle</h1>
-        <button
-          v-if="game.cards.length"
-          :aria-expanded="adding"
-          @click="adding = !adding"
-        >
-          {{ adding ? "Chiudi" : "+ Aggiungi" }}
-        </button>
-      </div>
-      <p v-if="warning" role="alert">{{ warning }}</p>
-      <div v-show="adding || !game.cards.length">
-        <CardImporter @save="addCards" />
-      </div>
-    </div>
-    <section class="controls">
-      <div class="play-tools">
-        <button
-          class="primary"
-          :disabled="!game.cards.length && !compact"
-          :aria-pressed="compact"
-          @click="switchMode"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 20 20"
+    <header class="mast" v-if="!compact">
+      <h1>
+        <svg viewBox="0 0 36 36" width="32" aria-hidden="true">
+          <circle cx="18" cy="18" r="17" fill="var(--blue)" />
+          <path
+            d="M9 17l6 7L28 10"
+            stroke="white"
             fill="none"
-            stroke="currentColor"
+            stroke-width="4"
+          />
+          <circle
+            cx="29"
+            cy="27"
+            r="6"
+            fill="var(--orange)"
+            stroke="var(--paper)"
             stroke-width="2"
-            aria-hidden="true"
-          >
-            <path
-              :d="
-                compact
-                  ? 'M7 2v5H2M13 2v5h5M7 18v-5H2M13 18v-5h5'
-                  : 'M2 7V2h5M13 2h5v5M2 13v5h5M13 18h5v-5'
-              "
-            /></svg
-          >{{ compact ? "Esci" : "Schermo intero" }}
-        </button>
-        <button
-          v-if="compact"
-          aria-label="Inserimento manuale"
-          :aria-expanded="manual"
-          @click="manual = !manual"
-        >
-          123
-        </button>
-        <button
-          v-if="compact"
-          :disabled="!game.draw.length"
-          @click="undo"
-          aria-label="Annulla ultimo"
-        >
-          ↶ Annulla
-        </button>
-        <button
-          class="options"
-          aria-label="Impostazioni partita"
-          aria-haspopup="dialog"
-          @click="settings?.showModal()"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
-            <circle cx="9" cy="7" r="3" />
-            <circle cx="15" cy="17" r="3" /></svg
-          ><span v-if="!compact">Impostazioni</span>
-        </button>
-      </div>
-      <dialog
-        ref="settings"
-        class="settings"
-        aria-labelledby="prefs-title"
-        @click.self="settings?.close()"
+          /></svg
+        >Tombola<span>Checker</span>
+      </h1>
+      <button
+        v-if="game.cards.length"
+        @click="adding = !adding"
+        :aria-label="adding ? 'Torna alla partita' : 'Aggiungi cartelle'"
       >
-        <div>
-          <div class="top">
-            <h2 id="prefs-title">Impostazioni</h2>
-            <button aria-label="Chiudi impostazioni" @click="settings?.close()">
-              ×
-            </button>
-          </div>
-          <label
-            >Ordina per<select v-model="smart">
-              <option :value="true">Vicinanza al premio</option>
-              <option :value="false">Numeri segnati</option>
-            </select></label
-          >
-          <p>Più il verde è intenso, meno numeri mancano al prossimo premio.</p>
-          <label
-            >Suoni<input
-              type="checkbox"
-              v-model="sound"
-              :disabled="!canSound"
-              @change="sound && play('mark')"
-          /></label>
-          <label
-            >Vibrazione<input
-              type="checkbox"
-              v-model="haptics"
-              :disabled="!canVibrate"
-              @change="haptics && play('mark')"
-          /></label>
-          <p v-if="!canVibrate">
-            Vibrazione non disponibile in questo browser.
-          </p>
-          <p v-if="!canSound">Audio non disponibile in questo browser.</p>
+        <X v-if="adding" /><Plus v-else />
+      </button>
+      <button
+        v-if="game.cards.length && !adding"
+        aria-label="Schermo intero"
+        @click="switchMode"
+      >
+        <Maximize />
+      </button>
+      <button aria-label="Impostazioni partita" @click="settings?.showModal()">
+        <SlidersHorizontal />
+      </button>
+    </header>
+    <p v-if="warning" role="alert">{{ warning }}</p>
+    <dialog
+      ref="settings"
+      class="settings"
+      aria-labelledby="prefs-title"
+      @click.self="settings?.close()"
+    >
+      <div>
+        <div class="top">
+          <h2 id="prefs-title">Impostazioni</h2>
+          <button aria-label="Chiudi impostazioni" @click="settings?.close()">
+            <X />
+          </button>
         </div>
-      </dialog>
-      <form v-show="!compact || manual" class="bar" @submit.prevent="submit">
-        <input
-          v-model="next"
-          inputmode="numeric"
-          placeholder="1–90"
-          maxlength="2"
-          aria-label="Numero estratto"
-          required
-        />
-        <button class="hot">Segna</button>
-        <button
-          v-if="!compact"
-          type="button"
-          :disabled="!game.draw.length"
-          @click="undo"
+        <label
+          >Ordina per<select v-model="smart">
+            <option :value="true">Vicinanza al premio</option>
+            <option :value="false">Numeri segnati</option>
+          </select></label
         >
-          Annulla ultimo
+        <p>Più il verde è intenso, meno numeri mancano al prossimo premio.</p>
+        <label
+          >Suoni<input
+            type="checkbox"
+            v-model="sound"
+            :disabled="!canSound"
+            @change="sound && play('mark')"
+        /></label>
+        <label
+          >Vibrazione<input
+            type="checkbox"
+            v-model="haptics"
+            :disabled="!canVibrate"
+            @change="haptics && play('mark')"
+        /></label>
+        <p v-if="!canVibrate">Vibrazione non disponibile in questo browser.</p>
+        <p v-if="!canSound">Audio non disponibile in questo browser.</p>
+
+        <button
+          v-if="!game.cards.length"
+          @click="
+            manual = true;
+            settings?.close();
+          "
+        >
+          Segna numeri senza cartelle
         </button>
-      </form>
-      <p v-if="error" role="alert">{{ error }}</p>
+        <button
+          class="danger"
+          :disabled="!game.draw.length && !game.prizeFloor"
+          @click="
+            reset();
+            settings?.close();
+          "
+        >
+          <RotateCcw /> Azzera estrazioni
+        </button>
+      </div>
+    </dialog>
+
+    <section
+      class="controls"
+      v-if="!adding && (game.cards.length || manual || game.draw.length)"
+    >
       <div id="past">
-        <strong>Estratti ({{ game.draw.length }})</strong>
         <DrawBoard :draw="game.draw" />
+        <strong>{{ game.draw.length }}<span>/90</span></strong>
         <div
           ref="historyStrip"
           class="history-strip"
@@ -262,19 +237,36 @@ function submit() {
           aria-label="Estratti dal più recente al meno recente"
         >
           <span v-for="n in game.draw.slice().reverse()" :key="n">{{ n }}</span>
-          <span v-if="!game.draw.length">—</span>
+
+          <small v-if="!game.draw.length">Nessun estratto</small>
         </div>
+        <button
+          :disabled="!game.draw.length"
+          @click="undo"
+          aria-label="Annulla ultimo"
+        >
+          <Undo2 />
+        </button>
+        <button
+          v-if="compact"
+          aria-label="Esci da schermo intero"
+          @click="switchMode"
+        >
+          <Minimize />
+        </button>
       </div>
-      <div aria-live="polite">
-        <p v-if="game.cards.length" class="prize-line">
-          <strong>{{
-            nextPrize ? "Prossimo premio · " + nextPrize : "Partita conclusa"
-          }}</strong>
+      <div class="tools">
+        <div class="prize-line" aria-live="polite">
+          <Trophy /><span v-if="game.cards.length">{{
+            nextPrize ? "Prossimo premio" : "Partita conclusa"
+          }}</span>
+          <span v-else>Estrazioni</span>
+          <strong v-if="game.cards.length && nextPrize">{{ nextPrize }}</strong>
           <label
-            v-if="nextPrize && availablePrizes.length > 1"
+            v-if="game.cards.length && nextPrize && availablePrizes.length > 1"
             class="prize-picker"
           >
-            Cambia <span aria-hidden="true">▾</span>
+            <ChevronDown />
             <select
               aria-label="Cambia prossimo premio"
               :value="nextPrize"
@@ -285,57 +277,90 @@ function submit() {
               </option>
             </select>
           </label>
-        </p>
-        <template v-if="!compact"
-          ><template v-for="(r, i) in results" :key="i"
-            ><p v-if="r.win" class="win">
-              Cartella {{ i + 1 }} · {{ r.win }}
-            </p></template
-          >
-        </template>
+        </div>
+        <button
+          v-if="compact"
+          aria-label="Impostazioni partita"
+          @click="settings?.showModal()"
+        >
+          <SlidersHorizontal />
+        </button>
+        <button
+          aria-label="Inserimento manuale"
+          :aria-expanded="manual"
+          @click="
+            manual = !manual;
+            error = '';
+          "
+        >
+          <Keyboard />
+        </button>
+      </div>
+      <form v-show="manual" class="bar" @submit.prevent="submit">
+        <input
+          v-model="next"
+          inputmode="numeric"
+          placeholder="1–90"
+          maxlength="2"
+          aria-label="Numero estratto"
+          required
+        />
+        <button class="primary">Segna</button>
+      </form>
+      <p v-if="error" role="alert">{{ error }}</p>
+    </section>
+    <div v-show="adding || !game.cards.length">
+      <CardImporter @save="addCards" />
+    </div>
+    <section v-show="!adding && game.cards.length" aria-label="Le mie cartelle">
+      <div class="announcer" role="status">
+        <template v-for="(r, i) in results" :key="i"
+          ><span v-if="r.win"
+            >Cartella {{ i + 1 }}, {{ r.win }}.
+          </span></template
+        >
+      </div>
+      <div class="tickets">
+        <article
+          v-for="{ r, i, distance } in ordered"
+          :key="i"
+          class="ticket"
+          :data-gap="r.total && distance <= 5 ? distance : undefined"
+        >
+          <div class="ticket-head">
+            <b>Cartella {{ String(i + 1).padStart(2, "0") }}</b>
+            <strong>{{ r.total }}<span>/15</span></strong>
+            <small v-if="r.win">{{ r.win }}</small>
+            <small
+              v-else-if="!compact"
+              :aria-label="'Numeri per riga ' + r.rows.join(', ')"
+              >{{ r.rows.map((n) => n + "/5").join(" · ") }}</small
+            >
+            <button
+              v-if="!compact"
+              :aria-label="'Rimuovi cartella ' + (i + 1)"
+              @click="remove(i)"
+            >
+              <Trash2 />
+            </button>
+          </div>
+          <div class="grid">
+            <template v-for="(n, k) in game.cards[i]" :key="k">
+              <button
+                v-if="n"
+                type="button"
+                :aria-pressed="r.hits[k]"
+                :class="{ hit: r.hits[k] }"
+                :aria-label="'Numero ' + n"
+                @click="record(n, true)"
+              >
+                {{ n }}
+              </button>
+              <span v-else aria-hidden="true"></span>
+            </template>
+          </div>
+        </article>
       </div>
     </section>
-    <div v-if="!compact" class="top">
-      <h2>Cartelle · {{ game.cards.length }}</h2>
-      <button :disabled="!game.draw.length && !game.prizeFloor" @click="reset">
-        Azzera estrazioni
-      </button>
-    </div>
-    <p v-if="compact && !game.cards.length">
-      Esci dalla modalità partita per aggiungere le cartelle.
-    </p>
-    <div class="tickets">
-      <article
-        v-for="{ r, i, distance } in ordered"
-        :key="i"
-        class="ticket"
-        :data-gap="r.total && distance <= 5 ? distance : undefined"
-      >
-        <div class="top">
-          <b>Cartella {{ i + 1 }} · {{ r.total }}/15</b
-          ><button v-if="!compact" @click="remove(i)">Rimuovi</button>
-        </div>
-        <div class="grid">
-          <template v-for="(n, k) in game.cards[i]" :key="k">
-            <button
-              v-if="n"
-              type="button"
-              :aria-pressed="r.hits[k]"
-              :class="{ hit: r.hits[k] }"
-              :aria-label="'Numero ' + n"
-              @click="record(n, true)"
-            >
-              {{ n }}
-            </button>
-            <span v-else aria-hidden="true"></span>
-          </template>
-        </div>
-        <small v-if="!compact">
-          {{
-            r.rows.map((n, j) => "R" + (j + 1) + " " + n + "/5").join(" · ")
-          }}</small
-        >
-      </article>
-    </div>
   </main>
 </template>

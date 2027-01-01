@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  Camera,
+  Images,
+  PencilLine,
+  ArrowRight,
+  LockKeyhole,
+} from "@lucide/vue";
 import { blank, invalidCell, problem, type Card } from "../lib/game";
 import { demo } from "../lib/demo";
 import type { Detection, recognize } from "../lib/ocr";
@@ -105,78 +112,95 @@ async function load(e?: Event) {
 }
 </script>
 <template>
-  <div class="bar">
-    <label class="primary"
-      >Scatta foto<input
-        hidden
-        type="file"
-        accept="image/*"
-        capture="environment"
-        :disabled="busy"
-        @change="load"
-    /></label>
-    <label
-      >Galleria<input
-        hidden
-        type="file"
-        multiple
-        accept="image/*"
-        :disabled="busy"
-        @change="load"
-    /></label>
-    <button :disabled="busy" @click="add('Manuale')">+ Manuale</button>
-  </div>
-  <p>
-    Fotografa le cartelle dall’alto, dritte, ben illuminate e separate. Le foto
-    restano sul dispositivo.
-  </p>
-  <button :disabled="busy" @click="load()">Prova con 2 cartelle</button>
-  <p id="notice" role="status">{{ message }}</p>
-  <section v-if="photos.length || drafts.length">
-    <h2>Controlla le cartelle</h2>
-    <div v-for="(p, i) in photos" :key="i">
-      <p>
-        Foto {{ i + 1 }} · {{ p.scan.cards.length }} rilevate. Se manca una
-        cartella, trascina da un angolo della griglia a quello opposto.
-      </p>
-      <PhotoSelection
-        v-bind="p"
-        @select="(card) => add('Foto ' + (i + 1) + ' · selezione', card)"
-      />
-    </div>
-    <p>
-      Controlla le cifre, soprattutto quelle con bordo giallo. Tocca una casella
-      per correggerla. Inserisci 5 numeri per riga in ordine di decina.
-    </p>
-    <article v-for="(d, i) in drafts" :key="d.id">
-      <div class="top">
-        <b>{{ d.name }}</b
-        ><button :disabled="busy" @click="drafts.splice(i, 1)">Escludi</button>
+  <section :class="photos.length || drafts.length ? 'review' : 'start'">
+    <TicketArt v-if="!photos.length && !drafts.length" />
+    <div class="actions">
+      <template v-if="!photos.length && !drafts.length">
+        <h2>Aggiungi le cartelle</h2>
+        <p>
+          Fotografa una o più cartelle dall’alto. Tienile separate e ben
+          illuminate.
+        </p>
+      </template>
+      <h2 v-else>Controlla le cartelle</h2>
+      <div class="sources">
+        <label class="primary"
+          ><Camera />Scatta foto<input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            :disabled="busy"
+            @change="load"
+        /></label>
+        <label
+          ><Images />Galleria<input
+            type="file"
+            multiple
+            accept="image/*"
+            :disabled="busy"
+            @change="load"
+        /></label>
+        <button :disabled="busy" @click="add('Manuale')">
+          <PencilLine />Manuale
+        </button>
       </div>
-      <div class="grid">
-        <input
-          v-for="(n, k) in d.cells"
-          :key="k"
-          :value="n > 0 ? n : ''"
-          :class="{
-            bad: invalidCell(d.cells, k),
-            check: d.uncertain.includes(k),
-          }"
-          inputmode="numeric"
-          maxlength="2"
-          :aria-label="
-            'Riga ' + (1 + Math.floor(k / 9)) + ' colonna ' + (1 + (k % 9))
-          "
-          @focus="($event.target as HTMLInputElement).select()"
-          @input="edit(d, k, $event)"
+      <template v-if="!photos.length && !drafts.length">
+        <button class="demo" :disabled="busy" @click="load()">
+          Prova con 2 cartelle <ArrowRight />
+        </button>
+        <small><LockKeyhole />Le foto restano sul dispositivo</small>
+      </template>
+      <p v-if="message" role="status">{{ message }}</p>
+    </div>
+    <section v-if="photos.length || drafts.length">
+      <div v-for="(p, i) in photos" :key="i">
+        <p>
+          Foto {{ i + 1 }} · {{ p.scan.cards.length }} rilevate. Se manca una
+          cartella, trascina da un angolo della griglia a quello opposto.
+        </p>
+        <PhotoSelection
+          v-bind="p"
+          @select="(card) => add('Foto ' + (i + 1) + ' · selezione', card)"
         />
       </div>
-      <small>{{ problem(d.cells) || "Formato valido" }}</small>
-    </article>
-    <div class="bar">
-      <button class="primary" :disabled="busy || !valid" @click="save">
-        Aggiungi ({{ drafts.length }})</button
-      ><button :disabled="busy" @click="clear">Annulla</button>
-    </div>
+      <p>
+        Inserisci 5 numeri per riga in ordine di decina. Controlla le cifre in
+        giallo e correggi quelle in rosso.
+      </p>
+      <article v-for="(d, i) in drafts" :key="d.id">
+        <div class="top">
+          <b>{{ d.name }}</b><button
+            :disabled="busy"
+            @click="drafts.splice(i, 1)"
+          >
+            Escludi
+          </button>
+        </div>
+        <div class="grid">
+          <input
+            v-for="(n, k) in d.cells"
+            :key="k"
+            :value="n > 0 ? n : ''"
+            :class="{
+              bad: invalidCell(d.cells, k),
+              check: d.uncertain.includes(k),
+            }"
+            inputmode="numeric"
+            maxlength="2"
+            :aria-label="
+              'Riga ' + (1 + Math.floor(k / 9)) + ' colonna ' + (1 + (k % 9))
+            "
+            @focus="($event.target as HTMLInputElement).select()"
+            @input="edit(d, k, $event)"
+          />
+        </div>
+        <small>{{ problem(d.cells) || "Formato valido" }}</small>
+      </article>
+      <div class="bar">
+        <button class="primary" :disabled="busy || !valid" @click="save">
+          Aggiungi ({{ drafts.length }})</button
+        ><button :disabled="busy" @click="clear">Annulla</button>
+      </div>
+    </section>
   </section>
 </template>

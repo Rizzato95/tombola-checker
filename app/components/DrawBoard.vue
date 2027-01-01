@@ -83,7 +83,7 @@ header button {
   width: 36px;
   height: 36px;
   padding: 0;
-  color: #07594a;
+  color: var(--blue);
 }
 header button {
   font-size: 25px;
@@ -96,14 +96,14 @@ dialog {
   width: min(550px, 96vw);
   max-width: 96vw;
   max-height: 92dvh;
-  background: #fffdf7;
-  color: #153f38;
+  background: white;
+  color: var(--ink);
   white-space: normal;
   box-shadow: 0 12px 64px #042c2740;
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #072e2aca;
+  background: #0f204aba;
 }
 :global(body:has(dialog[open])) {
   overflow: hidden;
@@ -122,7 +122,7 @@ footer {
   font-weight: 600;
 }
 h2 {
-  font: bold 29px Georgia;
+  font: 800 26px var(--font);
   margin: 0 0 4px;
 }
 .numbers {
@@ -136,7 +136,7 @@ h2 {
   gap: 3px;
 }
 .number-row:nth-child(3n + 4) {
-  border-top: 1px solid #bbcec5;
+  border-top: 1px solid var(--line);
   padding-top: 7px;
   margin-top: 3px;
 }
@@ -152,19 +152,20 @@ b {
   aspect-ratio: 1;
   width: 100%;
   font-size: clamp(13px, 4vw, 20px);
-  background: #f0ede4;
-  color: #545d57;
+  background: var(--paper);
+  color: var(--muted);
   border-radius: 6px;
 }
 .drawn,
 .key::before {
-  background: #09644f;
+  background: var(--blue);
   color: white;
   border-radius: 50%;
 }
 .last,
 .latest::before {
-  background: #bb412e;
+  background: var(--orange);
+  color: var(--ink);
 }
 .last {
   box-shadow: 0 0 0 2px #ffc664;

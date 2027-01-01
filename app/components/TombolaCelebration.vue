@@ -124,32 +124,32 @@ canvas {
   text-align: center;
   padding: 1.1rem 2rem 1.5rem;
   color: #fff9e6;
-  background: #095647;
-  border: 4px solid #ffdc79;
+  background: var(--blue);
+  border: 4px solid #fff2cb;
   outline: 1px solid #ffe39c;
   outline-offset: -10px;
   border-radius: 28px;
   box-shadow: 0 12px 45px #082c2860;
   max-width: 90vw;
-  animation: pop 0.55s cubic-bezier(0.22, 1.52, 0.45, 1) both;
+  animation: pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .stars {
-  color: #ffdc79;
+  color: #fff2cb;
   font-size: 21px;
 }
 strong {
   display: block;
   font:
-    bold clamp(30px, 10.5vw, 76px)/1.13 Georgia,
+    bold clamp(30px, 10.5vw, 76px)/1.13 var(--font),
     serif;
   letter-spacing: -0.04em;
-  text-shadow: 0 3px #00352b;
+  text-shadow: 0 3px #122858;
 }
 .winners {
   margin-top: 8px;
   font-size: 17px;
   font-weight: 700;
-  color: #ffdc79;
+  color: #fff2cb;
   max-height: 24vh;
   overflow: hidden;
 }
